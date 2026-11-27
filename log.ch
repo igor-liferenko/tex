@@ -1,4 +1,4 @@
-Disable file stream buffering to view log-file while TeX is still running.
+Disable file stream buffering to make data appear in log-file immediately after TeX sends it there.
 
 @x
 while (!a_open_out(&log_file)) @<Try to get a different log file name@>;
