@@ -189,6 +189,13 @@ byte of the resulting \hbox{\UTF-8} sequence.
 >     if (k <= file_name_size)
 >       name_of_file[k] = mb[i]; } }
 \endverbatim
+\smallskip
+[We do not know if a complete (multibyte) character fitted in the buffer
+or if part of a character was written when buffer ended. This macro
+is used in two functions. In one of them buffer does not overfull, so
+it is not proper to add into this macro the check if a complete character
+was written. Therefore we check this after calling this macro inside the
+second function.]
 \medskip
 When end of buffer is reached in the function {\it pack\_file\_name\/},
 we cannot be sure if a
@@ -196,6 +203,8 @@ complete character fitted in the buffer.
 Therefore in such case we go through the buffer character
 by character using the C~library
 function {\it mblen\/} [4].
+[Therefore in such case we roll back starting from end of buffer
+byte by byte until mblen is positive.]
 \verbatim
 < if (k <= file_name_size) name_length=k;
 < else name_length=file_name_size;
