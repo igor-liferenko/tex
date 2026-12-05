@@ -110,24 +110,22 @@
  
  @p void pack_file_name(str_number @!n, str_number @!a, str_number @!e)
  {@+int k; /*number of positions filled in |name_of_file|*/
-@@ -10119,7 +10127,15 @@
+@@ -10119,7 +10127,13 @@
  for (j=str_start[a]; j<=str_start[a+1]-1; j++) append_to_name(so(str_pool[j]));
  for (j=str_start[n]; j<=str_start[n+1]-1; j++) append_to_name(so(str_pool[j]));
  for (j=str_start[e]; j<=str_start[e+1]-1; j++) append_to_name(so(str_pool[j]));
 -if (k <= file_name_size) name_length=k;@+else name_length=file_name_size;
-+if (k >= file_name_size) {
-+  k = 0;
-+  while (k < file_name_size) {
-+    int len = mblen(name_of_file+1+k, file_name_size-k);
-+    if (len == -1) break;
-+    k += len;
++if (k <= file_name_size) name_length=k;@+else {
++  int len;
++  for (k = 0; k < file_name_size; k += len) {
++    len = mblen(name_of_file+1+k, file_name_size-k);
++    if (len == -1) { name_length = k; break; }
 +  }
 +}
-+name_length = k;
  name_of_file[name_length+1]='\0';
  }
  
-@@ -10134,16 +10150,16 @@
+@@ -10134,16 +10148,16 @@
  @d format_ext_length 4 /*length of its `\.{.fmt}' part*/
  
  @<Glob...@>=
@@ -147,7 +145,7 @@
  
  @ Here is the messy routine that was just mentioned. It sets |name_of_file|
  from the first |n| characters of |TEX_format_default|, followed by
-@@ -10160,11 +10176,17 @@
+@@ -10160,11 +10174,17 @@
  {@+int k; /*number of positions filled in |name_of_file|*/
  ASCII_code @!c; /*character being packed*/
  int @!j; /*index into |buffer| or |TEX_format_default|*/
@@ -168,16 +166,18 @@
  for (j=format_default_length-format_ext_length+1; j<=format_default_length; j++)
    append_to_name(xord[TEX_format_default[j]]);
  if (k <= file_name_size) name_length=k;@+else name_length=file_name_size;
-@@ -10223,7 +10245,11 @@
+@@ -10223,7 +10243,13 @@
  if ((pool_ptr+name_length > pool_size)||(str_ptr==max_strings)||
   (cur_length > 0))
    return'?';
 -else{@+for (k=1; k<=name_length; k++) append_char(xord[name_of_file[k]]);
-+else{@+for (k=1; k<=name_length; k++) {
-+      wchar_t wc;
-+      k += mbtowc(&wc, name_of_file+k, MB_CUR_MAX) - 1;
-+      append_char(xord[wc]);
-+    }
++else{
++  int len;
++  for (k=1; k<=name_length; k+=len) {
++    wchar_t wc;
++    len = mbtowc(&wc, name_of_file+k, MB_CUR_MAX);
++    append_char(xord[wc]);
++  }
    return make_string();
    }
  }

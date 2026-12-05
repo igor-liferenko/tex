@@ -109,18 +109,16 @@ For automatic conversion from \UTF-8 to Unicode,
 text files (including the terminal) must be
 read with the C~library function \hbox{\it fgetwc\/} [4].
 
-In |ctex.w| the macro {\it get\/}
-is used for reading text files, as well as
-font metric and format files.
-
-Text files are read in the functions
-{\it a\_open\_in\/} and
-{\it input\_ln\/}.
-In
+Text files are read by {\it get\/} in functions
+{\it a\_open\_in\/} (via {\it reset\/} macro) and
+{\it input\_ln\/} (directly).
+In both of them
+we change |get(*f)| to |f->d=fgetwc(f->f)|.
+But first in
 {\it a\_open\_in\/} we replace the macro
 {\it reset\/}
-with its expansion and then in both functions
-we change |get(*f)| to |f->d=fgetwc(f->f)|.
+with its expansion ({\it reset\/} is used in functions
+which read font metric and format files).
 
 \head * 3. Output *
 
@@ -189,34 +187,24 @@ byte of the resulting \hbox{\UTF-8} sequence.
 >     if (k <= file_name_size)
 >       name_of_file[k] = mb[i]; } }
 \endverbatim
-\smallskip
-[We do not know if a complete (multibyte) character fitted in the buffer
-or if part of a character was written when buffer ended. This macro
-is used in two functions. In one of them buffer does not overfull, so
-it is not proper to add into this macro the check if a complete character
-was written. Therefore we check this after calling this macro inside the
-second function.]
 \medskip
-When end of buffer is reached in the function {\it pack\_file\_name\/},
-we cannot be sure if a
-complete character fitted in the buffer.
+When the end of {\it name\_of\_file\/} is exceeded in the
+function {\it pack\_file\_name\/},
+we cannot be sure if the buffer ended with a
+complete (multibyte) character or an incomplete one.
 Therefore in such case we go through the buffer character
 by character using the C~library
 function {\it mblen\/} [4].
-[Therefore in such case we roll back starting from end of buffer
-byte by byte until mblen is positive.]
 \verbatim
-< if (k <= file_name_size) name_length=k;
-< else name_length=file_name_size;
+< else name_length = file_name_size;
 
-> if (k >= file_name_size) {
->   k = 0;
->   while (k < file_name_size) {
->     int len = mblen(name_of_file+1+k,
->       file_name_size-k);
->     if (len == -1) break;
->     k += len; } }
-> name_length = k;
+> else { int len;
+>   for (k = 0; k < file_name_size;
+>        k += len) {
+>     len = mblen(name_of_file+1+k,
+>                 file_name_size-k);
+>     if (len == -1) {
+>       name_length = k; break; } } }
 \endverbatim
 \medskip
 In the function {\it pack\_buffered\_name\/},
@@ -236,8 +224,9 @@ each character from
 \hbox{\it buffer\/$[a\mathrel{.\,.}b]$\/}
 to {\it name\_of\_file\/}, we check if
 format extension fits in {\it name\_of\_file\/}.
-If it does not fit, we roll back to previous
-character and exit the loop.
+If it does not fit, we roll back to the same
+state as if current character was not appended
+and exit the loop.
 We use the C~library function {\it wcstombs\/} [4] for
 calculating the number of bytes which will be occupied in
 the {\it name\_of\_file\/} buffer by the last
@@ -247,25 +236,28 @@ of {\it TEX\_format\_default\/}.
 < for (j=a; j<=b; j++)
 <   append_to_name(buffer[j]);
 
-> for (j=a; j<=b; j++) { n=k;
+> for (j=a; j<=b; j++) { int i=k;
 >   append_to_name(buffer[j]);
 >   if (k+wcstombs(NULL,TEX_format_default+1+
 >     format_default_length-format_ext_length
->     ,0) > file_name_size) { k=n; break; } }
+>     ,0) > file_name_size) { k=i; break; } }
 \endverbatim
 \medskip
-In {\it make\_name\_string\/},
+In {\it make\_name\_string\/}
 each (multibyte) character from {\it name\_of\_file\/}
 must be converted from \UTF-8 to Unicode,
 before being converted to \TeX's internal encoding.
 This is done using the C~library function
 {\it mbtowc\/} [4].
 \verbatim
-< append_char(xord[name_of_file[k]]);
+< for (k=1; k<=name_length; k++)
+<   append_char(xord[name_of_file[k]]);
 
-> { wchar_t wc;
->   k += mbtowc(&wc, name_of_file+k,
->               MB_CUR_MAX) - 1;
+> int len;
+> for (k=1; k<=name_length; k+=len) {
+>   wchar_t wc;
+>   len = mbtowc(&wc, name_of_file+k,
+>                MB_CUR_MAX);
 >   append_char(xord[wc]); }
 \endverbatim
 
@@ -290,8 +282,7 @@ This is done using the C~library function
 [3] Knuth, Donald E. {\sl \TeX: The Program\/}, 1986. ISBN~0201134373.
 
 [4] Single Unix Specification. Introduction to ISO~C Amendment 1
-(Multibyte Support Environment).\\
-{\tt\catcode`_=11 http://unix.org/version2/whatsnew/\\login_mse.html}
+(Multibyte Support Environment).
 
 \par\endgroup
 
