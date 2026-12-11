@@ -86,12 +86,6 @@ changes to their initialization).
 
 < strcpy(TEX_format_default+1, "TeXformat...
 > wcscpy(TEX_format_default+1,L"TeXformat...
-
-< unsigned char months0[36+1], *months = ...
-> wchar_t       months0[36+1], *months = ...
-
-< strcpy(months+1, "JANFEBMARAPRMAYJUNJUL...
-> wcscpy(months+1,L"JANFEBMARAPRMAYJUNJUL...
 \endverbatim
 \medskip
 It remains to set the |LC_CTYPE| locale category, on which
@@ -128,9 +122,6 @@ part of \UTF-8)
 we need no special treatment for them,
 except that |%c| is changed to |%lc|.
 \verbatim
-< wlog("%c",months[k]);
-> wlog("%lc",months[k]);
-
 < wterm("%c",xchr[s]);
 > wterm("%lc",xchr[s]);
 

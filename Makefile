@@ -2,7 +2,7 @@ all:
 	make -C web2w
 	tie -m tex.w web2w/ctex.w web2w/ctex.ch >/dev/null
 	patch -s tex.w utex.patch
-	tie -c tex.ch tex.w $(CHF) path.ch constants.ch special.ch print.ch time.ch paper+origin.ch >/dev/null
+	tie -c tex.ch tex.w $(CHF) path.ch constants.ch special.ch edit.ch time.ch paper+origin.ch >/dev/null
 	ctangle tex tex
 	@./pool-size.sh
 	gcc -DINIT tex.c -o initex -lm
@@ -20,4 +20,4 @@ triptex:
 	@./pool-size.sh
 	gcc -DINIT -DSTAT tex.c -o trip/triptex -lm
 
-CHF=charset.ch interrupt.ch arg.ch preload.ch log.ch edit.ch name.ch exit.ch input.ch close.ch 64bit.ch
+CHF=charset.ch interrupt.ch arg.ch preload.ch log.ch print.ch name.ch exit.ch input.ch close.ch 64bit.ch
