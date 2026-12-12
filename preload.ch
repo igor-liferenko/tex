@@ -13,9 +13,9 @@ initialize(); /*set global variables to their starting values*/
 initialize(); /*set global variables to their starting values*/ 
 #ifndef INIT
 if (getenv("format")) {
-  wcstombs(name_of_file+1, TEX_format_default+1, file_name_size+1);
-  strcpy(strrchr(name_of_file+1, '/') + 1, getenv("format"));
-  strcat(name_of_file+1, ".fmt");
+  strncpy(name_of_file+1, TEX_format_default+1, format_area_length);
+  strcpy(name_of_file+1+format_area_length, getenv("format"));
+  strcat(name_of_file+1, TEX_format_default+1+format_default_length-format_ext_length);
   assert(w_open_in(&fmt_file));
   term_out.f=fopen("/dev/null","w"); assert(load_fmt_file()); fclose(term_out.f); term_out.f=stdout;
   w_close(&fmt_file);

@@ -7,12 +7,10 @@
 @z
 
 @x
-wcscpy(TEX_format_default+1, L"TeXformats/plain.fmt");
+strcpy(TEX_format_default+1, "TeXformats/plain.fmt");
 @y
-wcscpy(TEX_format_default+1, L"/home/user/tex/TeXformats/plain.fmt");
+strcpy(TEX_format_default+1, "/home/user/tex/TeXformats/plain.fmt");
 @z
-
-If you need non-ASCII, grep required characters one by one in mapping.w and use them via "\x":
 
 @x
 @d str_784 "TeXinputs/"

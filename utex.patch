@@ -125,27 +125,7 @@
  name_of_file[name_length+1]='\0';
  }
  
-@@ -10134,16 +10148,16 @@
- @d format_ext_length 4 /*length of its `\.{.fmt}' part*/
- 
- @<Glob...@>=
--unsigned char TEX_format_default0[format_default_length+1], *const TEX_format_default = TEX_format_default0-1;
-+wchar_t TEX_format_default0[format_default_length+1], *const TEX_format_default = TEX_format_default0-1;
- 
- @ @<Set init...@>=
--strcpy(TEX_format_default+1, "TeXformats/plain.fmt");
-+wcscpy(TEX_format_default+1, L"TeXformats/plain.fmt");
- @.TeXformats@>
- @.plain@>
- @^system dependencies@>
- 
- @ @<Check the ``constant'' values for consistency@>=
--if (format_default_length > file_name_size) bad=31;
-+if (format_default_length*MB_CUR_MAX > file_name_size) bad=31;
- 
- @ Here is the messy routine that was just mentioned. It sets |name_of_file|
- from the first |n| characters of |TEX_format_default|, followed by
-@@ -10160,11 +10174,17 @@
+@@ -10160,11 +10174,16 @@
  {@+int k; /*number of positions filled in |name_of_file|*/
  ASCII_code @!c; /*character being packed*/
  int @!j; /*index into |buffer| or |TEX_format_default|*/
@@ -157,8 +137,7 @@
 +for (j=a; j<=b; j++) {
 +  int i = k;
 +  append_to_name(buffer[j]);
-+  if (k+wcstombs(NULL,TEX_format_default+1+format_default_length-format_ext_length,0) >
-+      file_name_size) {
++  if (k+format_ext_length > file_name_size) {
 +    k = i;
 +    break;
 +  }
@@ -166,7 +145,7 @@
  for (j=format_default_length-format_ext_length+1; j<=format_default_length; j++)
    append_to_name(xord[TEX_format_default[j]]);
  if (k <= file_name_size) name_length=k;@+else name_length=file_name_size;
-@@ -10223,7 +10243,13 @@
+@@ -10223,7 +10242,13 @@
  if ((pool_ptr+name_length > pool_size)||(str_ptr==max_strings)||
   (cur_length > 0))
    return'?';
@@ -181,7 +160,7 @@
    return make_string();
    }
  }
-@@ -24301,6 +24327,7 @@
+@@ -24301,6 +24326,7 @@
  @^system dependencies@>
  
  @p int main(void) {@! /*|start_here|*/

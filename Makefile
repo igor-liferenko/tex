@@ -14,7 +14,6 @@ triptex:
 	make -C web2w
 	tie -m tex.w web2w/ctex.w web2w/ctex.ch >/dev/null
 	patch -s tex.w utex.patch
-	@sed -i /format_default_length/s/MB_CUR_MAX/1/ tex.w # TeXformats/plain.fmt
 	tie -c tex.ch tex.w $(CHF) trip/constants.ch >/dev/null
 	ctangle tex tex
 	@./pool-size.sh

@@ -33,7 +33,7 @@ First, we change the data type of characters in text files to
 |wchar_t| to accommodate Unicode values.
 
 Background: this predefined C type allocates four bytes
-per character (on most systems). Character constants of this type are
+per character. Character constants of this type are
 written as |L'...'| and string constants as |L"..."|.
 
 (For brevity, in the diffs following, the original code from
@@ -50,15 +50,16 @@ text files (see \S19 in [3]).
 > @d text_char wchar_t
 \endverbatim
 \medskip
-Use values from the
-basic multilingual plane (\acro{BMP}) of Unicode.
+We assume that only values from the
+basic multilingual plane (take at most two bytes)
+of Unicode are used.
 \verbatim
 < @d last_text_char 255
 > @d last_text_char 65535
 \endverbatim
 \medskip
 Then we change the size of the {\it xord\/} array [3] to
-$2^{16}$ bytes.
+$2^{16}$.
 \verbatim
 < ASCII_code xord[256];
 > ASCII_code xord[65536];
@@ -73,20 +74,6 @@ required for a particular
 installation of \TeX, for example:
 \smallskip
 \indent{\font\tt=cmtt9 \tt xchr[0xf1] = L'\"e';}
-\medskip
-We must also change the type of the following variables from
-|unsigned char| to |wchar_t| (making corresponding
-changes to their initialization).
-\verbatim
-< unsigned char TEX_format_default0[for...],
-<              *TEX_format_default = ...
-
-> wchar_t       TEX_format_default0[for...],
->              *TEX_format_default = ...
-
-< strcpy(TEX_format_default+1, "TeXformat...
-> wcscpy(TEX_format_default+1,L"TeXformat...
-\endverbatim
 \medskip
 It remains to set the |LC_CTYPE| locale category, on which
 depends the behavior of the C~library functions used below
@@ -127,44 +114,21 @@ except that |%c| is changed to |%lc|.
 
 < wlog("%c",xchr[s]);
 > wlog("%lc",xchr[s]);
-\endverbatim
-\begingroup
-\everyverbatim={\advance\parindent by -1.8pt }
-\verbatim
+
 < write(write_file[selector],"%c",xchr[s]);
 > write(write_file[selector],"%lc",xchr[s]);
 \endverbatim
-\endgroup
 
 \head * 4. The file name buffer *
 
-The name of file to be opened, which is
+The name of the file to be opened, which is
 stored in the {\it name\_of\_file\/} buffer,
-is encoded in \hbox{\UTF-8} (on most systems).
-\medskip
-In the code, checking {\it format\_default\_length\/}
-for consistency,
-the number of bytes in the \UTF-8 representation of
-{\it TEX\_format\_default\/} must be used.
-But {\it TEX\_format\_default\/} is not yet known in this
-point of the program,
-hence the number of bytes can not be calculated.
-So we use maximum possible value.
-\verbatim
-< if (format_default_length >
-<     file_name_size)
-
-> if (format_default_length*MB_CUR_MAX >
->     file_name_size)
-\endverbatim
+is encoded in \hbox{\UTF-8}.
 \medskip
 Each character passed to {\it append\_to\_name\/},
-before being added to {\it name\_of\_file\/},
-must
+before being added to {\it name\_of\_file\/}, must
 be converted to \hbox{\UTF-8}. This is done using
 the C~library function {\it wctomb\/} [4].
-The variable {\it k\/} is then increased for each
-byte of the resulting \hbox{\UTF-8} sequence.
 \verbatim
 < @d append_to_name(X) { c=X;incr(k);
 <   if (k <= file_name_size)
@@ -206,32 +170,27 @@ if (n+b-a+1+format_ext_length >
     file_name_size)
   b=a+file_name_size-n-1-format_ext_length;
 \endverbatim
-But the number of bytes used to represent
-a character in \hbox{\UTF-8} may be more than one.
+But the number of bytes used for \hbox{\UTF-8} representation
+of a character from \hbox{\it buffer\/$[a\mathrel{.\,.}b]$\/}
+may be more than one.
 Therefore, we use an equivalent method to drop excess
 characters, the one which will work with multibyte characters:
 After appending
 each character from
 \hbox{\it buffer\/$[a\mathrel{.\,.}b]$\/}
-to {\it name\_of\_file\/}, we check if
-format extension fits in {\it name\_of\_file\/}.
-If it does not fit, we roll back to the same
+to {\it name\_of\_file\/}, we check if there is space for
+format extension in {\it name\_of\_file\/}.
+If there is no space, we roll back to the same
 state as if current character was not appended
 and exit the loop.
-We use the C~library function {\it wcstombs\/} [4] for
-calculating the number of bytes which will be occupied in
-the {\it name\_of\_file\/} buffer by the last
-{\it format\_ext\_length\/} characters
-of {\it TEX\_format\_default\/}.
 \verbatim
 < for (j=a; j<=b; j++)
 <   append_to_name(buffer[j]);
 
 > for (j=a; j<=b; j++) { int i=k;
 >   append_to_name(buffer[j]);
->   if (k+wcstombs(NULL,TEX_format_default+1+
->     format_default_length-format_ext_length
->     ,0) > file_name_size) { k=i; break; } }
+>   if (k+format_ext_length >
+>       file_name_size) { k=i; break; } }
 \endverbatim
 \medskip
 In {\it make\_name\_string\/}

@@ -43,7 +43,7 @@
  
  @<Glob...@>=
 -uint8_t @!name_of_file0[file_name_size], *const @!name_of_file = @!name_of_file0-1;@;@/
-+unsigned char name_of_file0[file_name_size+1], *const name_of_file = name_of_file0-1;
++char name_of_file0[file_name_size+1], *const name_of_file = name_of_file0-1;
     /*on some systems this may be a \&{record} variable*/ 
  uint8_t @!name_length;@/ /*this many characters are actually
    relevant in |name_of_file| (the rest are blank)*/ 
@@ -305,7 +305,7 @@
  
  @<Glob...@>=
 -uint8_t @!TEX_format_default0[format_default_length], *const @!TEX_format_default = @!TEX_format_default0-1;
-+unsigned char TEX_format_default0[format_default_length+1], *const TEX_format_default = TEX_format_default0-1;
++char TEX_format_default0[format_default_length+1], *const TEX_format_default = TEX_format_default0-1;
  
  @ @<Set init...@>=
 -TEX_format_default="TeXformats:plain.fmt";
@@ -336,7 +336,7 @@
  int @!k; /*index into |months| and |buffer|*/ 
  uint16_t @!l; /*end of first input line*/ 
 -uint8_t @!months0[36], *const @!months = @!months0-1; /*abbreviations of month names*/ 
-+unsigned char months0[36+1], *const months = months0-1; /*abbreviations of month names*/
++char months0[36+1], *const months = months0-1; /*abbreviations of month names*/
  old_setting=selector;
  if (job_name==0) job_name=@<|"texput"|@>;
  @.texput@>
