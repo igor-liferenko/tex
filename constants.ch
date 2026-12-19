@@ -1,7 +1,7 @@
 @x
 enum {@+@!mem_max=30000@+}; /*greatest index in \TeX's internal |mem| array;
   must be strictly less than |max_halfword|;
-  must be equal to |mem_top| in \.{INITEX}, otherwise | >= mem_top|*/ 
+  must be equal to |mem_top| in \.{INITEX}, otherwise | >= mem_top|*/
 @y
 enum {@+@!mem_max=mem_top@+};
 @z
@@ -37,7 +37,7 @@ enum {@+@!file_name_size=256@+}; /*file names shouldn't be longer than this*/
 @x
 @d mem_top 30000 /*largest index in the |mem| array dumped by \.{INITEX};
   must be substantially larger than |mem_bot|
-  and not greater than |mem_max|*/ 
+  and not greater than |mem_max|*/
 @y
 @d mem_top 4999999
 @z
