@@ -20,10 +20,10 @@ wide-character streams).
 @z
 
 @x
-initialize(); /*set global variables to their starting values*/ 
+initialize(); /*set global variables to their starting values*/
 @y
 atexit(list_close);
-initialize(); /*set global variables to their starting values*/ 
+initialize(); /*set global variables to their starting values*/
 @z
 
 ===== Definitions of list_add, list_delete and list_close: =====

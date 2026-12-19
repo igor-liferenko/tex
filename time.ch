@@ -7,7 +7,7 @@
 
 @x
 {@+sys_time=12*60;
-sys_day=4;sys_month=7;sys_year=1776; /*self-evident truths*/ 
+sys_day=4;sys_month=7;sys_year=1776; /*self-evident truths*/
 @y
 { time_t $ = time(NULL);
   struct tm *t = localtime(&$);

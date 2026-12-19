@@ -8,9 +8,9 @@ at startup is suppressed (besides, the error message could not appear on the sys
 was written, i.e., where ready_already trick was used).
 
 @x
-initialize(); /*set global variables to their starting values*/ 
+initialize(); /*set global variables to their starting values*/
 @y
-initialize(); /*set global variables to their starting values*/ 
+initialize(); /*set global variables to their starting values*/
 #ifndef INIT
 if (getenv("format")) {
   strncpy(name_of_file+1, TEX_format_default+1, format_area_length);
